@@ -1,6 +1,6 @@
 # أرياف — موقع العملاء (HTML ثابت على Netlify)
 
-مشروع Firebase: `thnyan-qatar` (نفس مشروع لوحة التحكم).
+مشروع Firebase: `abdullah-cd977` (نفس مشروع لوحة التحكم).
 
 ## التشغيل
 
@@ -29,6 +29,17 @@ python3 build_panel_auth.py      # يولّد assets/js/panel-auth.js من env
 
 `build_panel_auth.py` يكتب `assets/js/panel-auth.js` (`window.FIREBASE_PANEL`)، والملف
 مستثنى من Git. بدون المتغيّرين لا يعمل أي شيء: لا حضور، لا قراءة أوامر، لا توجيه.
+
+### متغيّرات البيئة على Netlify
+
+| المتغيّر | الدور |
+|---|---|
+| `FIREBASE_PANEL_EMAIL` | إلزامي — بريد حساب اللوحة |
+| `FIREBASE_PANEL_PASSWORD` | إلزامي — كلمة سر حساب اللوحة |
+| `SITE_CACHE_CONTROL` | اختياري — قيمة الكاش لصفحات HTML (نفس القيمة المكتوبة في `netlify.toml`) |
+
+إعدادات Firebase العامة (apiKey, projectId, databaseURL …) في `firebase-config.js` وليست أسراراً،
+أما البريد وكلمة السر فلا تُكتبان في المستودع أبداً.
 
 ## قناة أوامر لوحة التحكم (التوجيه/الموافقة/الرفض)
 
