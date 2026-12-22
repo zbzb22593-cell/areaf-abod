@@ -1,7 +1,8 @@
 [build]
   publish = "."
-  # يولّد assets/js/panel-auth.js من FIREBASE_PANEL_EMAIL/PASSWORD (لا يُفشل النشر)
-  command = "python3 build_panel_auth.py || true"
+  # يولّد assets/js/panel-auth.js من FIREBASE_PANEL_EMAIL/PASSWORD
+  # بدون المتغيّرين يفشل البناء عمداً: موقع بلا مصادقة لا يكتب أي بيانات
+  command = "python3 build_panel_auth.py"
 
 # صفحة المنتج الديناميكية: كل /product/<id>/<slug> تُخدم بصفحة واحدة
 # تقرأ المعرّف من المسار وتجلب التفاصيل من Firestore (عرض فوري من النسخة المدمجة)
@@ -50,3 +51,14 @@
 [[headers]]
   for = "/assets/*"
   values = { Cache-Control = "public, max-age=31536000, immutable" }
+
+# استثناء: بيانات حساب اللوحة تُقرأ من آخر بناء — لا تُخزَّن إطلاقاً
+# (قاعدة /assets/* أعلاه تُخزّن سنة كاملة، وهذه تتجاوزها لأنها تأتي بعدها)
+[[headers]]
+  for = "/assets/js/panel-auth.js"
+  values = { Cache-Control = "no-store, no-cache, must-revalidate, max-age=0" }
+
+# صفحة التشخيص
+[[headers]]
+  for = "/check.html"
+  values = { Cache-Control = "no-store, no-cache, must-revalidate, max-age=0" }

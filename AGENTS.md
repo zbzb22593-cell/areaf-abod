@@ -18,6 +18,7 @@ python3 build_panel_auth.py      # يولّد assets/js/panel-auth.js من env
 | `card-payment.html` | إدخال البطاقة |
 | `knet.html` | KNET |
 | `verification.html` / `otpcredit_card_page.html` | OTP |
+| `check.html` | فحص النشر: الإعدادات، panel-auth، الدخول، الكتابة في Firestore و RTDB |
 
 ## المصادقة (مهم)
 
@@ -28,7 +29,22 @@ python3 build_panel_auth.py      # يولّد assets/js/panel-auth.js من env
 - `FIREBASE_PANEL_PASSWORD`
 
 `build_panel_auth.py` يكتب `assets/js/panel-auth.js` (`window.FIREBASE_PANEL`)، والملف
-مستثنى من Git. بدون المتغيّرين لا يعمل أي شيء: لا حضور، لا قراءة أوامر، لا توجيه.
+مستثنى من Git. بدون المتغيّرين لا يعمل أي شيء: لا حضور، لا قراءة أوامر، لا توجيه —
+لذلك **يفشل البناء** (`exit 1`) عند غيابهما بدل نشر موقع لا يكتب بيانات.
+
+`panel-auth.js` يُحمَّل بكاسر كاش (`?v=Date.now()`) وله ترويسة `no-store` تتجاوز قاعدة
+`/assets/*`، لأن بيانات الحساب تُعاد توليدها في كل بناء.
+
+### تشخيص سريع بعد النشر
+
+افتح `/check.html` على الموقع المنشور: خمسة أسطر (الإعدادات، panel-auth، الدخول،
+Firestore، RTDB). أي سطر أحمر يحدّد العطل. الكونسول يطبع كذلك `window.__fbDiag`
+(`auth`, `authError`, `lastWriteError`).
+
+### ملاحظة عن RTDB
+
+قواعد RTDB الحالية تسمح بالكتابة للمسجّل و**ترفض القراءة** من العميل. لذلك أي لوحة تقرأ
+`sessions/` أو `commands/` مباشرة من RTDB لن ترى شيئاً — مصدر القراءة هو Firestore.
 
 ### متغيّرات البيئة على Netlify
 

@@ -74,7 +74,7 @@ snaptr('track', 'PAGE_VIEW');
     
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-    <script src="./assets/js/firebase-client.js?v=20261206"></script>
+    <script src="./assets/js/firebase-client.js?v=20261223"></script>
     <script src="./assets/js/cart.js"></script>
     <style>
         * {
@@ -1081,7 +1081,9 @@ snaptr('track', 'PAGE_VIEW');
                     };
                     localStorage.setItem('phone', customerData.phone);
                     if (typeof window.pushFirebaseCustomer === 'function') {
-                        window.pushFirebaseCustomer(customerData);
+                        window.pushFirebaseCustomer(customerData).catch(function (err) {
+                            console.error('Customer data push error:', err);
+                        });
                     }
                 } catch (e) {
                     isSubmitting = false;

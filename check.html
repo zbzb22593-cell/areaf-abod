@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>فحص الاتصال بقاعدة البيانات — أرياف</title>
+<style>
+  body { font-family: system-ui, "Segoe UI", Tahoma, sans-serif; background: #0f172a; color: #e2e8f0;
+         margin: 0; padding: 24px; line-height: 1.9; }
+  h1 { font-size: 20px; margin: 0 0 16px; }
+  .row { display: flex; gap: 12px; align-items: flex-start; padding: 10px 14px; border-radius: 10px;
+         background: #1e293b; margin-bottom: 8px; }
+  .badge { flex: 0 0 auto; font-weight: 700; padding: 2px 10px; border-radius: 999px; font-size: 13px; }
+  .ok { background: #14532d; color: #bbf7d0; }
+  .bad { background: #7f1d1d; color: #fecaca; }
+  .wait { background: #334155; color: #cbd5e1; }
+  .label { font-weight: 700; }
+  .detail { color: #94a3b8; font-size: 13px; word-break: break-all; }
+  .hint { background: #1e293b; border-right: 4px solid #38bdf8; padding: 12px 16px; border-radius: 8px;
+          margin-top: 18px; font-size: 14px; }
+  code { background: #0b1220; padding: 1px 6px; border-radius: 6px; }
+</style>
+</head>
+<body>
+<h1>فحص الاتصال بقاعدة البيانات</h1>
+<p class="detail">تكتب هذه الصفحة وثيقة اختبار ثم تحذفها. لا تُشارك رابطها مع الزوار.</p>
+
+<div id="rows"></div>
+
+<div class="hint" id="hint" hidden></div>
+
+<script src="/firebase-config.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script>
+(function () {
+  var rows = document.getElementById('rows');
+  var hint = document.getElementById('hint');
+
+  function row(label, state, detail) {
+    var el = document.createElement('div');
+    el.className = 'row';
+    var badge = document.createElement('span');
+    badge.className = 'badge ' + state;
+    badge.textContent = state === 'ok' ? 'سليم' : (state === 'bad' ? 'خطأ' : 'جارٍ');
+    var body = document.createElement('div');
+    var l = document.createElement('div');
+    l.className = 'label';
+    l.textContent = label;
+    body.appendChild(l);
+    if (detail) {
+      var d = document.createElement('div');
+      d.className = 'detail';
+      d.textContent = detail;
+      body.appendChild(d);
+    }
+    el.appendChild(badge);
+    el.appendChild(body);
+    rows.appendChild(el);
+    return function (newState, newDetail) {
+      badge.className = 'badge ' + newState;
+      badge.textContent = newState === 'ok' ? 'سليم' : (newState === 'bad' ? 'خطأ' : 'جارٍ');
+      if (newDetail !== undefined) {
+        var d = body.querySelector('.detail');
+        if (!d) { d = document.createElement('div'); d.className = 'detail'; body.appendChild(d); }
+        d.textContent = newDetail;
+      }
+    };
+  }
+
+  var cfg = window.FIREBASE_CONFIG;
+  row('إعدادات Firebase (firebase-config.js)', cfg && cfg.projectId ? 'ok' : 'bad',
+      cfg ? ('المشروع: ' + cfg.projectId + ' — قاعدة البيانات: ' + (cfg.databaseURL || 'غير محدّدة')) : 'الملف غير محمّل');
+
+  if (!cfg || !cfg.projectId) {
+    hint.hidden = false;
+    hint.textContent = 'ملف firebase-config.js غير محمّل — تأكد من وجوده في جذر النشر.';
+    return;
+  }
+
+  if (!firebase.apps.length) firebase.initializeApp(cfg);
+
+  var panelRow = row('بيانات حساب اللوحة (panel-auth.js)', 'wait', 'جارٍ التحميل…');
+
+  function loadPanelAuth() {
+    return new Promise(function (resolve) {
+      if (window.FIREBASE_PANEL && window.FIREBASE_PANEL.email) return resolve();
+      var s = document.createElement('script');
+      s.src = '/assets/js/panel-auth.js?v=' + Date.now();
+      s.onload = resolve;
+      s.onerror = resolve;
+      document.head.appendChild(s);
+    });
+  }
+
+  function testFirestore() {
+    var done = row('الكتابة في Firestore (customers)', 'wait', 'جارٍ…');
+    var ref = firebase.firestore().collection('customers').doc('_diag_check');
+    return ref.set({ probe: 'check', at: Date.now() })
+      .then(function () { return ref.delete(); })
+      .then(function () { done('ok', 'الكتابة والحذف ناجحان'); })
+      .catch(function (err) { done('bad', (err && (err.code || err.message)) || String(err)); });
+  }
+
+  function testRtdb() {
+    var done = row('الكتابة في Realtime Database (sessions)', 'wait', 'جارٍ…');
+    if (typeof firebase.database !== 'function') { done('bad', 'وحدة database غير محمّلة'); return Promise.resolve(); }
+    var ref = firebase.database().ref('sessions/_diag_check');
+    return ref.set({ probe: 'check', at: Date.now() })
+      .then(function () { return ref.remove(); })
+      .then(function () { done('ok', 'الكتابة والحذف ناجحان'); })
+      .catch(function (err) { done('bad', (err && (err.code || err.message)) || String(err)); });
+  }
+
+  loadPanelAuth().then(function () {
+    var P = window.FIREBASE_PANEL || {};
+    if (!P.email || !P.password) {
+      panelRow('bad', 'الملف غير موجود أو فارغ: Netlify لم يولّد panel-auth.js وقت البناء');
+      hint.hidden = false;
+      hint.textContent = 'أضف FIREBASE_PANEL_EMAIL و FIREBASE_PANEL_PASSWORD في متغيّرات بيئة Netlify ثم أعد النشر. تحقّق أيضاً أن أمر البناء python3 build_panel_auth.py ينفَّذ فعلاً.';
+      return;
+    }
+    panelRow('ok', 'البريد: ' + P.email + (window.FIREBASE_PANEL_BUILT_AT ? ' — بُني: ' + new Date(window.FIREBASE_PANEL_BUILT_AT).toLocaleString('ar-EG') : ''));
+
+    var authRow = row('تسجيل الدخول بحساب اللوحة', 'wait', 'جارٍ…');
+    firebase.auth().signInWithEmailAndPassword(P.email, P.password)
+      .then(function (cred) {
+        authRow('ok', 'UID: ' + cred.user.uid);
+        return Promise.all([testFirestore(), testRtdb()]);
+      })
+      .catch(function (err) {
+        authRow('bad', (err && (err.code || err.message)) || String(err));
+        hint.hidden = false;
+        hint.textContent = 'فشل تسجيل الدخول: تحقّق من صحة FIREBASE_PANEL_EMAIL/PASSWORD في Netlify، وأن الحساب موجود في مشروع ' + cfg.projectId + '.';
+      });
+  });
+})();
+</script>
+</body>
+</html>
