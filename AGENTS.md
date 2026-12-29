@@ -50,12 +50,23 @@ Firestore، RTDB). أي سطر أحمر يحدّد العطل. الكونسول 
 
 | المتغيّر | الدور |
 |---|---|
+| `FIREBASE_API_KEY` | إلزامي — مفتاح Firebase |
+| `FIREBASE_AUTH_DOMAIN` | إلزامي — نطاق المصادقة |
+| `FIREBASE_DATABASE_URL` | إلزامي — رابط RTDB |
+| `FIREBASE_PROJECT_ID` | إلزامي — معرّف المشروع |
+| `FIREBASE_STORAGE_BUCKET` | إلزامي — حاوية التخزين |
+| `FIREBASE_APP_ID` | إلزامي — معرّف التطبيق |
+| `FIREBASE_MESSAGING_SENDER_ID` | اختياري |
+| `FIREBASE_MEASUREMENT_ID` | اختياري — Analytics |
 | `FIREBASE_PANEL_EMAIL` | إلزامي — بريد حساب اللوحة |
 | `FIREBASE_PANEL_PASSWORD` | إلزامي — كلمة سر حساب اللوحة |
 | `SITE_CACHE_CONTROL` | اختياري — قيمة الكاش لصفحات HTML (نفس القيمة المكتوبة في `netlify.toml`) |
 
-إعدادات Firebase العامة (apiKey, projectId, databaseURL …) في `firebase-config.js` وليست أسراراً،
-أما البريد وكلمة السر فلا تُكتبان في المستودع أبداً.
+إعدادات اتصال Firebase لم تعد مكتوبة في المستودع: `build_firebase_config.py` يولّد
+`firebase-config.js` من متغيّرات `FIREBASE_*` وقت البناء، والملف مستثنى من Git.
+محلياً يقرأ السكربت `.env` (مستثنى أيضاً — انسخ `.env.example`)، وعلى Netlify تُضاف
+القيم في Site settings → Environment variables. بدون المتغيّرات الإلزامية يفشل البناء
+(`exit 1`) بدل نشر موقع بلا اتصال. البريد وكلمة السر لا يُكتبان في المستودع أبداً.
 
 ## قناة أوامر لوحة التحكم (التوجيه/الموافقة/الرفض)
 

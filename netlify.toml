@@ -1,8 +1,9 @@
 [build]
   publish = "."
-  # يولّد assets/js/panel-auth.js من FIREBASE_PANEL_EMAIL/PASSWORD
-  # بدون المتغيّرين يفشل البناء عمداً: موقع بلا مصادقة لا يكتب أي بيانات
-  command = "python3 build_panel_auth.py"
+  # يولّد firebase-config.js من متغيّرات FIREBASE_*، وassets/js/panel-auth.js
+  # من FIREBASE_PANEL_EMAIL/PASSWORD. بدونها يفشل البناء عمداً:
+  # موقع بلا اتصال أو مصادقة لا يكتب أي بيانات
+  command = "python3 build_firebase_config.py && python3 build_panel_auth.py"
 
 # صفحة المنتج الديناميكية: كل /product/<id>/<slug> تُخدم بصفحة واحدة
 # تقرأ المعرّف من المسار وتجلب التفاصيل من Firestore (عرض فوري من النسخة المدمجة)

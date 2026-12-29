@@ -3,3 +3,11 @@ __pycache__/
 
 # بيانات حساب اللوحة (مولّدة من env وقت البناء)
 assets/js/panel-auth.js
+
+# إعدادات Firebase (مولّدة من env وقت البناء)
+firebase-config.js
+
+# أسرار البيئة المحلية — لا تُرفع أبداً
+.env
+.env.*
+!.env.example
