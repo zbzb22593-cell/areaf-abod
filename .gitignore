@@ -11,3 +11,6 @@ firebase-config.js
 .env
 .env.*
 !.env.example
+
+# ملف متغيّرات مرفوع بالخطأ — لا يُرفع أبداً
+المتغيرات
